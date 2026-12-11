@@ -1,5 +1,7 @@
 # Solana Long Tail Index
 
+> When SOL falls, do Solana's smaller tokens hold up? This index answers that in one number every day, and checks whether those gains can really be traded onchain.
+
 **Is it long-tail season or SOL season?** A daily index of how many of the top 100 Solana tokens beat SOL over the last 30 days, which sectors are rotating in and out, and whether the winners have real onchain liquidity behind them.
 
 **Live site:** https://elky-ai.github.io/solana-long-tail-index/
