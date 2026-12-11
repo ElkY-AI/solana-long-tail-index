@@ -1,0 +1,14 @@
+{
+  "name": "solana-long-tail-index",
+  "version": "1.0.0",
+  "description": "Is it long-tail season on Solana? A daily breadth index, sector rotation and onchain-depth check built on CoinGecko API data.",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "sample": "node scripts/make-fixtures.mjs && node scripts/build.mjs --fixtures fixtures",
+    "serve": "node scripts/serve.mjs",
+    "test": "node --test test/*.test.mjs"
+  }
+}
