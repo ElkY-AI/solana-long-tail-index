@@ -21,7 +21,7 @@ const fixturesDir = argv.includes('--fixtures') ? argv[argv.indexOf('--fixtures'
 const apiKey = process.env.CG_API_KEY;
 const plan = (process.env.CG_PLAN || 'pro').toLowerCase();
 const TOP_N = Number(process.env.TOP_N) || 100;
-const CANDIDATES = Math.min(250, Math.round(TOP_N * 2.5));
+const CANDIDATES = Math.min(500, Math.round(TOP_N * 5)); // many coins in the category are bridged from other chains, so fetch extra
 
 if (!fixturesDir && (!apiKey || apiKey === 'your-key-here')) {
   console.error('Missing CG_API_KEY. Copy .env.example to .env and add your CoinGecko key, or run "npm run sample" for offline sample data.');
@@ -33,9 +33,15 @@ const log = (...a) => console.log(...a);
 
 // 1. Candidate tokens: CoinGecko's Solana Ecosystem category, by market cap.
 log(`Fetching the top ${CANDIDATES} coins in the Solana Ecosystem category...`);
-const markets = (await cg.get('/coins/markets', {
-  vs_currency: 'usd', category: 'solana-ecosystem', order: 'market_cap_desc', per_page: CANDIDATES, page: 1,
-})) || [];
+const markets = [];
+for (let page = 1; markets.length < CANDIDATES; page++) {
+  const per = Math.min(250, CANDIDATES - markets.length);
+  const batch = (await cg.get('/coins/markets', {
+    vs_currency: 'usd', category: 'solana-ecosystem', order: 'market_cap_desc', per_page: per, page,
+  })) || [];
+  markets.push(...batch);
+  if (batch.length < per) break;
+}
 if (!markets.length) throw new Error('No market data returned for category solana-ecosystem.');
 
 const SKIP_IDS = new Set(['solana', 'wrapped-solana']);
@@ -51,11 +57,13 @@ for (const m of markets) {
   const mint = d.platforms?.solana || d.detail_platforms?.solana?.contract_address || '';
   const cats = (d.categories || []).filter(Boolean);
   if (!mint) { excluded.push({ id: m.id, why: 'no Solana mint' }); continue; }
+  // Solana-native only: the coin's home chain must be Solana, not a bridged copy of a token from another chain.
+  if (d.asset_platform_id !== 'solana') { excluded.push({ id: m.id, why: `home chain: ${d.asset_platform_id || 'own chain'}` }); continue; }
   const bad = cats.find((c) => EXCLUDE_RE.test(c));
   if (bad) { excluded.push({ id: m.id, why: bad }); continue; }
   coins.push({ id: m.id, symbol: (m.symbol || '').toUpperCase(), name: m.name, image: m.image, mint, categories: cats, sector: sectorOf(cats) });
 }
-log(`  ${coins.length} Solana tokens kept, ${excluded.length} excluded (stablecoins, LSTs, wrapped, tokenized stocks, non-SPL).`);
+log(`  ${coins.length} Solana tokens kept, ${excluded.length} excluded (not Solana-native, stablecoins, LSTs, wrapped, tokenized stocks).`);
 
 // 3. Daily price + market cap history (365 days works on every plan, including the free Demo plan).
 log('Fetching 365 days of daily history for SOL and each token...');
