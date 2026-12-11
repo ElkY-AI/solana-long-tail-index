@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solana Long Tail Index: is it long-tail season or SOL season?</title>
+<meta name="description" content="A daily breadth index for Solana tokens: how many of the top 100 beat SOL, which sectors are rotating, and whether the winners have real onchain liquidity. Data by CoinGecko API.">
+<meta property="og:title" content="Solana Long Tail Index">
+<meta property="og:description" content="Is it long-tail season or SOL season? Updated daily from CoinGecko API data.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="viz-root">
+  <div id="sample-banner" class="banner" hidden>Sample data: this page was built from synthetic numbers for testing. The live site is built from the CoinGecko API.</div>
+
+  <header class="top">
+    <div>
+      <h1>Solana Long Tail Index</h1>
+      <p class="sub">Is it long-tail season or SOL season? Updated daily.</p>
+    </div>
+    <a class="attr" href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">Data by CoinGecko API</a>
+  </header>
+
+  <section class="hero" aria-label="Today's reading">
+    <div class="tile big">
+      <div class="label">Index today</div>
+      <div class="num"><span id="idx">–</span><span class="of">/100</span></div>
+      <div class="zone" id="zone"></div>
+      <div class="meter" aria-hidden="true"><div class="meter-fill" id="meter"></div><span class="tick t25"></span><span class="tick t75"></span></div>
+      <div class="meter-legend"><span>SOL season</span><span>Mixed</span><span>Long-tail season</span></div>
+    </div>
+    <div class="tile">
+      <div class="label">7-day change</div>
+      <div class="num mid" id="chg7">–</div>
+      <div class="hint">points</div>
+    </div>
+    <div class="tile">
+      <div class="label">Depth-weighted</div>
+      <div class="num mid" id="depth">–</div>
+      <div class="hint">same index, each token weighted by its Solana DEX liquidity</div>
+    </div>
+    <div class="tile">
+      <div class="label">SOL, last 30 days</div>
+      <div class="num mid" id="sol30">–</div>
+      <div class="hint">the bar every token has to clear</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Today's note</h2>
+    <div id="note" class="note"></div>
+    <div class="actions">
+      <a id="share" class="btn" target="_blank" rel="noopener">Share on X</a>
+      <button id="copy-embed" class="btn ghost" type="button">Copy embed code</button>
+      <a class="btn ghost" href="badge.svg" target="_blank">Badge (SVG)</a>
+      <a class="btn ghost" href="data/latest.json" target="_blank">Raw data (JSON)</a>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>Share of the top 100 Solana tokens that beat SOL over the previous 30 days</h2>
+      <div class="seg" role="group" aria-label="Time range">
+        <button data-range="90">90D</button><button data-range="180">180D</button><button data-range="9999" class="on">All</button>
+      </div>
+    </div>
+    <div id="chart" class="chart"></div>
+    <p class="caveat">Each day uses that day's top 100 by market cap. Above 75 = long-tail season, below 25 = SOL season. Tokens that left CoinGecko's top 250 Solana list before today are not in the history (survivorship bias), so older readings lean slightly high.</p>
+  </section>
+
+  <section class="card embed-hide">
+    <h2>Sector rotation: median 30-day return vs SOL, and share of long-tail market cap</h2>
+    <div id="sectors"></div>
+    <p class="caveat">Each token counts in one sector, picked from its CoinGecko categories (Meme first, so AI memes count as Meme). Bars: median return minus SOL's return, in percentage points.</p>
+  </section>
+
+  <section class="card embed-hide">
+    <div class="card-head">
+      <h2>The top 100 today, with their onchain depth on Solana</h2>
+      <div class="seg" role="group" aria-label="Filter tokens">
+        <button data-filter="all" class="on">All</button><button data-filter="win">Beat SOL</button><button data-filter="thin">Winners on thin liquidity</button>
+      </div>
+    </div>
+    <div class="table-wrap"><table id="tokens">
+      <thead><tr>
+        <th data-sort="rank" class="n">#</th><th data-sort="symbol">Token</th><th data-sort="sector">Sector</th>
+        <th data-sort="rel30" class="n">30d vs SOL</th><th data-sort="rel7" class="n">7d vs SOL</th>
+        <th data-sort="marketCap" class="n">Market cap</th><th data-sort="liquidityUsd" class="n">Solana DEX liquidity</th>
+        <th data-sort="liqToMcap" class="n">Liquidity / mcap</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <p class="caveat">"Thin" = under $250k of liquidity across Solana DEX pools for that mint. A token can rally on paper while little of it can actually be traded onchain.</p>
+  </section>
+
+  <section class="card embed-hide method">
+    <h2>How it works</h2>
+    <ol>
+      <li>Takes the top 250 coins in CoinGecko's <em>Solana Ecosystem</em> category, keeps those with a Solana mint address, and drops stablecoins, liquid staking tokens, wrapped and bridged assets, tokenized stocks and anything whose price behaves like a peg.</li>
+      <li>Pulls 365 days of daily prices and market caps for each token and for SOL.</li>
+      <li>For every day, ranks the tokens by that day's market cap, takes the top 100, and counts how many returned more than SOL over the previous 30 days. That share is the index.</li>
+      <li>Looks up each of today's 100 mints on Solana DEXes through CoinGecko's onchain API to get total pool liquidity and 24h DEX volume, then recomputes the index weighted by that liquidity.</li>
+      <li>Writes the note above from those numbers. A GitHub Action rebuilds everything once a day; the API key stays in a GitHub secret.</li>
+    </ol>
+    <p class="meta" id="meta"></p>
+  </section>
+
+  <footer>
+    <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">Data by CoinGecko API</a> · Not financial advice · <a id="repo-link" href="#">Source code</a>
+  </footer>
+</div>
+<div id="tip" class="tip" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
