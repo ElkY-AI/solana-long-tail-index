@@ -54,7 +54,7 @@ for (let i = 0; i < N; i++) {
   markets.push({ id, symbol: `S${i + 1}`, name: `Sample Token ${i + 1}`, image: '', market_cap: mc0 });
   await put(`/coins/${id}`, { localization: false, tickers: false, market_data: false, community_data: false, developer_data: false, sparkline: false }, {
     id, categories: stable ? ['Stablecoins', 'Solana Ecosystem'] : [...sectorCats[sector], 'Solana Ecosystem'],
-    platforms: { solana: mint },
+    platforms: { solana: mint }, asset_platform_id: i % 23 === 7 ? 'ethereum' : 'solana',
   });
   const ch = stable ? series(1, 0, null, 0.001, mc0) : series(1 + rand() * 5, 1.1 + rand() * 0.6, sector, 0.03 + rand() * 0.03, mc0);
   await put(`/coins/${id}/market_chart`, { vs_currency: 'usd', days: 365, interval: 'daily' }, ch);
@@ -66,4 +66,5 @@ for (let i = 0; i < N; i++) {
 }
 markets.sort((a, b) => b.market_cap - a.market_cap);
 await put('/coins/markets', { vs_currency: 'usd', category: 'solana-ecosystem', order: 'market_cap_desc', per_page: 250, page: 1 }, markets);
+await put('/coins/markets', { vs_currency: 'usd', category: 'solana-ecosystem', order: 'market_cap_desc', per_page: 250, page: 2 }, []);
 console.log(`Wrote synthetic sample fixtures for ${N} tokens to ./${dir}`);
