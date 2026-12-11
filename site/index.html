@@ -1,4 +1,4 @@
-Tokens that left CoinGecko's top 500 Solana listTakes the top 500 coins in CoinGecko's <em>Solana Ecosystem</em> category, keeps only Solana-native tokens (home chain Solana, not bridged copies of tokens from other chains), and drops<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -65,7 +65,7 @@ Tokens that left CoinGecko's top 500 Solana listTakes the top 500 coins in CoinG
       </div>
     </div>
     <div id="chart" class="chart"></div>
-    <p class="caveat">Each day uses that day's top 100 by market cap. Above 75 = long-tail season, below 25 = SOL season. Tokens that left CoinGecko's top 250 Solana list before today are not in the history (survivorship bias), so older readings lean slightly high.</p>
+    <p class="caveat">Each day uses that day's top 100 by market cap. Above 75 = long-tail season, below 25 = SOL season. Tokens that left CoinGecko's top 500 Solana list before today are not in the history (survivorship bias), so older readings lean slightly high.</p>
   </section>
 
   <section class="card embed-hide">
@@ -96,7 +96,7 @@ Tokens that left CoinGecko's top 500 Solana listTakes the top 500 coins in CoinG
   <section class="card embed-hide method">
     <h2>How it works</h2>
     <ol>
-      <li>Takes the top 250 coins in CoinGecko's <em>Solana Ecosystem</em> category, keeps those with a Solana mint address, and drops stablecoins, liquid staking tokens, wrapped and bridged assets, tokenized stocks and anything whose price behaves like a peg.</li>
+      <li>Takes the top 500 coins in CoinGecko's <em>Solana Ecosystem</em> category, keeps only Solana-native tokens (home chain Solana, not bridged copies of tokens from other chains), and drops stablecoins, liquid staking tokens, wrapped and bridged assets, tokenized stocks and anything whose price behaves like a peg.</li>
       <li>Pulls 365 days of daily prices and market caps for each token and for SOL.</li>
       <li>For every day, ranks the tokens by that day's market cap, takes the top 100, and counts how many returned more than SOL over the previous 30 days. That share is the index.</li>
       <li>Looks up each of today's 100 mints on Solana DEXes through CoinGecko's onchain API to get total pool liquidity and 24h DEX volume, then recomputes the index weighted by that liquidity.</li>
